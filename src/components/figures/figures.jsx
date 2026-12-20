@@ -12,10 +12,6 @@ const points = list =>
     )
     .join(' ');
 
-// Maps a flat 2D drawing onto the iso ground plane at height z
-const onPlane = (z = 0) =>
-  `translate(0 ${-z}) matrix(${C} ${S} ${-C} ${S} 0 0)`;
-
 const Svg = ({ viewBox, children }) => (
   <svg
     viewBox={viewBox}
@@ -99,89 +95,110 @@ const Callout = ({ from, to, caps, children }) => {
   );
 };
 
-const Dashed = ({ a, b }) => {
-  const [x1, y1] = pt(...a);
-  const [x2, y2] = pt(...b);
-  return <line x1={x1} y1={y1} x2={x2} y2={y2} strokeDasharray="3 3" />;
+const Arrow = ({ from: [x1, y1], to: [x2, y2], dashed }) => {
+  const angle = Math.atan2(y2 - y1, x2 - x1);
+  const head = [angle - 0.45, angle + 0.45]
+    .map(a => `${x2 - 5 * Math.cos(a)},${y2 - 5 * Math.sin(a)}`)
+    .join(` ${x2},${y2} `);
+  return (
+    <g>
+      <line
+        x1={x1}
+        y1={y1}
+        x2={x2}
+        y2={y2}
+        strokeDasharray={dashed ? '2 2' : undefined}
+      />
+      <polyline points={head} />
+    </g>
+  );
 };
 
 export const Utf8Figure = () => {
-  const slabs = [
-    { z: 124, text: '£', glyph: true, label: 'U+00A3' },
-    { z: 62, text: 'C2', label: 'byte 1 · 110xxxxx' },
-    { z: 0, text: 'A3', label: 'byte 2 · 10xxxxxx' },
+  const tiles = [
+    { x: 0, y: 0, text: '£', glyph: true },
+    { x: 0, y: 84, text: 'C2', label: 'byte 1 · 110xxxxx' },
+    { x: 0, y: 148, text: 'A3', label: 'byte 2 · 10xxxxxx' },
   ];
 
   return (
-    <Svg viewBox="-130 -150 320 235">
-      {slabs.map((slab, i) => {
-        const next = slabs[i + 1];
-        return (
-          <g key={slab.text}>
-            {next &&
-              [
-                [0, 70],
-                [70, 70],
-                [70, 0],
-              ].map(([x, y]) => (
-                <Dashed
-                  key={`${x}${y}`}
-                  a={[x, y, slab.z]}
-                  b={[x, y, next.z + 10]}
-                />
-              ))}
-            <Box w={70} d={70} h={10} z={slab.z} />
-            <text
-              transform={onPlane(slab.z + 10)}
-              x={35}
-              y={36}
-              textAnchor="middle"
-              dominantBaseline="central"
-              className={`fill-blue stroke-none ${slab.glyph ? 'font-sans' : 'font-mono'}`}
-              fontSize={slab.glyph ? 40 : 20}
-            >
-              {slab.text}
-            </text>
-            <Callout from={[70, 0, slab.z + 5]} to={74}>
-              {slab.label}
+    <Svg viewBox="-200 -20 340 200">
+      <Arrow from={pt(30, 62, 10)} to={pt(30, 82, 10)} />
+      {tiles.map(({ x, y, text, glyph, label }) => (
+        <g key={text}>
+          <Box x={x} y={y} w={60} d={60} h={10} />
+          <text
+            x={pt(x + 30, y + 30, 10)[0]}
+            y={pt(x + 30, y + 30, 10)[1]}
+            textAnchor="middle"
+            dominantBaseline="central"
+            className={`fill-blue stroke-none ${glyph ? 'font-sans' : 'font-mono'}`}
+            fontSize={glyph ? 30 : 16}
+          >
+            {text}
+          </text>
+          {label && (
+            <Callout from={[x + 60, y + 30, 5]} to={40}>
+              {label}
             </Callout>
-          </g>
-        );
-      })}
+          )}
+        </g>
+      ))}
+      <Callout from={[60, 30, 5]} to={40}>
+        U+00A3
+      </Callout>
     </Svg>
   );
 };
 
 export const NeuralNetworkFigure = () => {
-  const layers = [2, 3, 4, 1];
-  const D = 90;
-  const H = 70;
-  const nodes = layers.map((count, i) =>
-    Array.from({ length: count }, (_, j) => [
-      i * 45,
-      ((j + 1) * D) / (count + 1),
-      H / 2 + (j % 2 ? 10 : -10) * (count > 2 ? 1 : 0),
-    ])
+  const D = 70;
+  const H = 56;
+  const gap = 46;
+  const layout = [
+    [
+      [18, 28],
+      [52, 28],
+    ],
+    [
+      [14, 14],
+      [35, 28],
+      [56, 42],
+    ],
+    [
+      [18, 14],
+      [52, 14],
+      [18, 42],
+      [52, 42],
+    ],
+    [[35, 28]],
+  ];
+  const nodes = layout.map((layer, i) =>
+    layer.map(([y, z]) => [i * gap, y, H - z])
   );
+  const lit = [0, 2, 1, 0];
+  const weight = (i, j, k) => 0.12 + ((i * 7 + j * 5 + k * 3) % 5) * 0.12;
 
   return (
-    <Svg viewBox="-110 -45 260 170">
-      {nodes.map((layer, i) => (
+    <Svg viewBox="-92 -70 240 180">
+      {nodes.map((_, i) => (
         <polygon
           key={i}
           strokeDasharray="3 3"
-          className="fill-paper/0"
+          strokeOpacity={0.5}
+          className="fill-blue-soft/40"
           points={points([
-            [i * 45, 0, 0],
-            [i * 45, D, 0],
-            [i * 45, D, H],
-            [i * 45, 0, H],
+            [i * gap, 0, 0],
+            [i * gap, D, 0],
+            [i * gap, D, H],
+            [i * gap, 0, H],
           ])}
         />
       ))}
       {nodes.slice(1).flatMap((layer, i) =>
         layer.flatMap((to, k) =>
           nodes[i].map((from, j) => {
+            const on = lit[i] === j && lit[i + 1] === k;
             const [x1, y1] = pt(...from);
             const [x2, y2] = pt(...to);
             return (
@@ -191,145 +208,157 @@ export const NeuralNetworkFigure = () => {
                 y1={y1}
                 x2={x2}
                 y2={y2}
-                strokeOpacity={0.45}
+                strokeWidth={on ? 1.6 : 1}
+                strokeOpacity={on ? 1 : weight(i, j, k)}
               />
             );
           })
         )
       )}
-      {nodes.flat().map(([x, y, z], i) => (
-        <Box key={i} x={x - 4} y={y - 4} z={z - 4} w={8} d={8} h={8} />
-      ))}
-      <Label x={pt(0, D, 0)[0]} y={pt(0, D, 0)[1] + 12} anchor="middle">
-        in
-      </Label>
-      <Label x={pt(135, D, 0)[0]} y={pt(135, D, 0)[1] + 12} anchor="middle">
-        out
+      {nodes.flatMap((layer, i) =>
+        layer.map((p, j) => {
+          const [cx, cy] = pt(...p);
+          return (
+            <circle
+              key={`${i}-${j}`}
+              cx={cx}
+              cy={cy}
+              r={4.5}
+              className={lit[i] === j ? 'fill-blue' : 'fill-paper'}
+            />
+          );
+        })
+      )}
+      <Label x={pt(0, D, H / 2)[0] - 6} y={pt(0, D, H / 2)[1]} anchor="end">
+        x, y
       </Label>
     </Svg>
   );
 };
 
 export const ThreeBodyFigure = () => {
+  const curve = t => [110 + 88 * Math.sin(t), 70 + 34 * Math.sin(2 * t)];
+  const orbit = Array.from({ length: 121 }, (_, k) =>
+    curve((k / 120) * 2 * Math.PI)
+  );
+  const t0 = 0.55;
   const bodies = [0, 1, 2].map(i => {
-    const phase = (i * 2 * Math.PI) / 3;
-    const trail = Array.from({ length: 120 }, (_, k) => {
-      const t = (k / 119) * Math.PI * 0.9 + phase;
-      const r = 45 + 14 * Math.cos(3 * t);
-      return [
-        60 + r * Math.cos(t),
-        60 + r * Math.sin(t),
-        18 + 10 * Math.sin(2 * t),
-      ];
-    });
-    const [hx, hy, hz] = trail[trail.length - 1];
-    return {
-      trail: trail.map(p => pt(...p)),
-      head: pt(hx, hy, hz),
-      shadow: pt(hx, hy, 0),
-    };
+    const t = t0 + (i * 2 * Math.PI) / 3;
+    const trail = Array.from({ length: 13 }, (_, k) =>
+      curve(t - 1.3 + (k / 12) * 1.3)
+    );
+    return { pos: curve(t), trail, label: `m${'₁₂₃'[i]}` };
   });
 
   return (
-    <Svg viewBox="-125 -15 250 150">
-      <g transform={onPlane(0)} strokeOpacity={0.25}>
-        {Array.from({ length: 7 }, (_, i) => (
-          <g key={i}>
-            <line x1={i * 20} y1={0} x2={i * 20} y2={120} />
-            <line x1={0} y1={i * 20} x2={120} y2={i * 20} />
-          </g>
-        ))}
-      </g>
-      {bodies.map(({ trail, head, shadow }, i) => (
+    <Svg viewBox="10 20 200 116">
+      <polyline
+        points={orbit.map(p => p.join(',')).join(' ')}
+        strokeOpacity={0.2}
+      />
+      <polygon
+        points={bodies.map(b => b.pos.join(',')).join(' ')}
+        strokeDasharray="2 3"
+        strokeOpacity={0.6}
+      />
+      {bodies.map(({ trail }, i) =>
+        trail.slice(1).map(([x2, y2], k) => {
+          const [x1, y1] = trail[k];
+          return (
+            <line
+              key={`${i}-${k}`}
+              x1={x1}
+              y1={y1}
+              x2={x2}
+              y2={y2}
+              strokeWidth={2}
+              strokeOpacity={(k + 1) / 12}
+            />
+          );
+        })
+      )}
+      {bodies.map(({ pos: [cx, cy], label }, i) => (
         <g key={i}>
-          <polyline
-            points={trail.map(p => p.join(',')).join(' ')}
-            strokeDasharray={i === 0 ? undefined : '3 2'}
+          <circle cx={cx} cy={cy} r={8} className="fill-blue-mid" />
+          <circle
+            cx={cx - 2.5}
+            cy={cy - 2.5}
+            r={2}
+            className="fill-paper stroke-none"
           />
-          <line
-            x1={head[0]}
-            y1={head[1]}
-            x2={shadow[0]}
-            y2={shadow[1]}
-            strokeOpacity={0.4}
-          />
-          <ellipse
-            cx={shadow[0]}
-            cy={shadow[1]}
-            rx={6}
-            ry={3}
-            className="fill-blue-soft"
-          />
-          <circle cx={head[0]} cy={head[1]} r={7} className="fill-blue-mid" />
-          <ellipse
-            cx={head[0]}
-            cy={head[1]}
-            rx={7}
-            ry={2.5}
-            strokeOpacity={0.6}
-          />
+          <Label x={cx + 11} y={cy - 9} caps={false}>
+            {label}
+          </Label>
         </g>
       ))}
-      <Label x={-120} y={128} caps={false}>
+      <Label x={14} y={128} caps={false}>
         m₁ = m₂ = m₃
       </Label>
     </Svg>
   );
 };
 
+const Can = ({ x, y, label, variant = 'public' }) => {
+  const rx = 16;
+  const ry = 5;
+  const h = 20;
+  const body = {
+    secret: 'fill-paper',
+    public: 'fill-blue-soft',
+    mixed: 'fill-blue-mid',
+    shared: 'fill-blue',
+  }[variant];
+  return (
+    <g strokeDasharray={variant === 'secret' ? '2 2' : undefined}>
+      <path
+        d={`M${x - rx},${y} V${y + h} A${rx} ${ry} 0 0 0 ${x + rx},${y + h} V${y} Z`}
+        className={body}
+      />
+      <ellipse cx={x} cy={y} rx={rx} ry={ry} className="fill-paper" />
+      <text
+        x={x}
+        y={y + h / 2 + 2}
+        textAnchor="middle"
+        dominantBaseline="central"
+        className={`stroke-none font-mono ${variant === 'shared' ? 'fill-paper' : 'fill-blue'}`}
+        fontSize={10}
+      >
+        {label}
+      </text>
+    </g>
+  );
+};
+
 export const DiffieHellmanFigure = () => {
-  const arrow = (from, to) => {
-    const [x1, y1] = pt(...from);
-    const [x2, y2] = pt(...to);
-    const angle = Math.atan2(y2 - y1, x2 - x1);
-    const head = [angle - 0.4, angle + 0.4].map(
-      a => `${x2 - 6 * Math.cos(a)},${y2 - 6 * Math.sin(a)}`
-    );
-    return (
-      <g>
-        <line x1={x1} y1={y1} x2={x2} y2={y2} />
-        <polyline points={`${head[0]} ${x2},${y2} ${head[1]}`} />
-      </g>
-    );
-  };
-  const [ax, ay] = pt(60, 0, 18);
-  const [bx, by] = pt(60, 18, 18);
+  const L = 50;
+  const M = 130;
+  const R = 210;
+  const rows = [22, 82, 142];
+  const top = (x, row) => [x, rows[row] - 9];
+  const bottom = (x, row) => [x, rows[row] + 29];
 
   return (
-    <Svg viewBox="-80 -80 270 195">
-      <Box x={0} y={0} z={0} w={120} d={18} h={4} />
-      <Box x={-40} y={-12} z={0} w={36} d={42} h={34} />
-      <Box x={124} y={-12} z={0} w={36} d={42} h={34} />
-      <text
-        transform={onPlane(34)}
-        x={-22}
-        y={9}
-        textAnchor="middle"
-        dominantBaseline="central"
-        className="fill-blue stroke-none font-mono"
-        fontSize={16}
-      >
-        A
-      </text>
-      <text
-        transform={onPlane(34)}
-        x={142}
-        y={9}
-        textAnchor="middle"
-        dominantBaseline="central"
-        className="fill-blue stroke-none font-mono"
-        fontSize={16}
-      >
-        B
-      </text>
-      {arrow([8, 2, 14], [112, 2, 14])}
-      {arrow([112, 16, 14], [8, 16, 14])}
-      <Label x={ax + 6} y={ay - 10} caps={false}>
-        gᵃ mod p
+    <Svg viewBox="22 -12 216 192">
+      <Label x={L} y={4} anchor="middle">
+        Alice
       </Label>
-      <Label x={bx - 6} y={by + 24} anchor="end" caps={false}>
-        gᵇ mod p
+      <Label x={R} y={4} anchor="middle">
+        Bob
       </Label>
+      <Arrow from={bottom(L, 0)} to={top(L, 1)} />
+      <Arrow from={bottom(R, 0)} to={top(R, 1)} />
+      <Arrow from={[M - 18, rows[0] + 22]} to={[L + 20, rows[1] - 4]} />
+      <Arrow from={[M + 18, rows[0] + 22]} to={[R - 20, rows[1] - 4]} />
+      <Arrow from={bottom(L, 1)} to={[R - 18, rows[2] - 6]} dashed />
+      <Arrow from={bottom(R, 1)} to={[L + 18, rows[2] - 6]} dashed />
+      <Can x={L} y={rows[0]} label="a" variant="secret" />
+      <Can x={M} y={rows[0]} label="g" />
+      <Can x={R} y={rows[0]} label="b" variant="secret" />
+      <Can x={L} y={rows[1]} label="gᵃ" variant="mixed" />
+      <Can x={R} y={rows[1]} label="gᵇ" variant="mixed" />
+      <Can x={L} y={rows[2]} label="gᵇᵃ" variant="shared" />
+      <Can x={R} y={rows[2]} label="gᵃᵇ" variant="shared" />
+      <path d={`M${M - 6},${rows[2] + 8} h12 M${M - 6},${rows[2] + 13} h12`} />
     </Svg>
   );
 };
