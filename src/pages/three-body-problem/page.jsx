@@ -17,21 +17,21 @@ const bodies = [
     mass: 30,
     velocity: [0, 0.08, 0],
     position: [400, 0, 25],
-    color: 'red',
+    color: '#ffffff',
   },
   {
     id: 2,
     mass: 30,
     velocity: [0, -0.12, 0],
     position: [-400, 0, -30],
-    color: 'green',
+    color: '#8fa6ff',
   },
   {
     id: 3,
     mass: 30,
     velocity: [0, 0, 0.04],
     position: [0, 0, -350],
-    color: 'blue',
+    color: '#ffb25b',
   },
 ];
 
@@ -59,26 +59,33 @@ const ThreeBodyProblem = () => {
   }, []);
 
   return (
-    <Canvas camera={camera} style={{ backgroundColor: 'black' }}>
-      <OrbitControls />
+    <div className="absolute inset-0">
+      <Canvas camera={camera} style={{ backgroundColor: '#0b1636' }}>
+        <OrbitControls />
 
-      <ambientLight />
-      <pointLight position={[10, 10, 10]} />
+        <ambientLight />
+        <pointLight position={[10, 10, 10]} />
 
-      {bodies.map((sun, i) => (
-        <Sun key={sun.id} mass={sun.mass} position={positions[i]} />
-      ))}
+        {bodies.map((sun, i) => (
+          <Sun
+            key={sun.id}
+            mass={sun.mass}
+            color={sun.color}
+            position={positions[i]}
+          />
+        ))}
 
-      {bodies.map((sun, i) => (
-        <Path key={sun.id} color={sun.color} position={positions[i]} />
-      ))}
+        {bodies.map((sun, i) => (
+          <Path key={sun.id} color={sun.color} position={positions[i]} />
+        ))}
 
-      <Stars radius={8000} count={7000} factor={4} saturation={0} speed={0} />
+        <Stars radius={8000} count={3000} factor={3} saturation={0} speed={0} />
 
-      <Grid />
+        <Grid />
 
-      <Axes />
-    </Canvas>
+        <Axes />
+      </Canvas>
+    </div>
   );
 };
 

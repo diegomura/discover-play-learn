@@ -1,7 +1,6 @@
-import { Box, Button, Flex } from '@chakra-ui/react';
-
 import MLP from '#/neural-networks/engine/mlp';
 import { createGradient } from '#/neural-networks/render/colors';
+import Button from '%/components/button';
 
 import Loss from './components/loss';
 import NeuralNetwork from './components/neural-network';
@@ -68,7 +67,7 @@ const data = trainingData.map(({ value }) => value);
 const expected = trainingData.map(({ expected }) => expected);
 
 const gradient = createGradient({
-  steps: ['#FF0000', '#FF0000', '#F0F0F0', '#0000FF', '#0000FF'],
+  steps: ['#F2622E', '#F2622E', '#F4F4F6', '#2348FF', '#2348FF'],
   range: [-3, 3],
 });
 
@@ -115,42 +114,27 @@ const NeuralNetworks = () => {
 
   return (
     <>
-      <Flex
-        w="100%"
-        h="calc(100vh - 133px)"
-        alignItems="center"
-        justifyContent="center"
-      >
-        <NeuralNetwork w="65vw" mlp={mlp} gradient={gradient} />
+      <div className="grid-paper flex min-h-0 flex-1 items-center justify-center gap-10 p-8">
+        <NeuralNetwork w="min(60vw, 900px)" mlp={mlp} gradient={gradient} />
 
         <ScatteredChart
-          w={'25vw'}
-          h={'25vw'}
+          w="min(25vw, 60vh)"
+          h="min(25vw, 60vh)"
           xAxis={xAxis}
           yAxis={yAxis}
           resolution={resolution}
           points={testData}
           trainingData={trainingData}
         />
-      </Flex>
+      </div>
 
-      <Box
-        h={70}
-        display="flex"
-        borderTopWidth={1}
-        borderTopStyle="solid"
-        borderColor="lightGray"
-        alignItems="center"
-        justifyContent="flex-end"
-        paddingRight={5}
-        paddingLeft={5}
-      >
+      <div className="flex h-16 shrink-0 items-center justify-end gap-5 border-t border-line px-5">
         <Loss value={mlp.loss} />
 
-        <Button marginLeft={5} onClick={handleTrain}>
+        <Button variant="solid" onClick={handleTrain}>
           Train
         </Button>
-      </Box>
+      </div>
     </>
   );
 };

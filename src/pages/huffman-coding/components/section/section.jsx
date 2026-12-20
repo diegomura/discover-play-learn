@@ -4,10 +4,10 @@ import Text from '%/components/text';
 
 function Section({ title, className, children }) {
   return (
-    <div className={classNames('flex flex-col p-4', className)}>
-      <Text className="mb-2 font-bold">{title}</Text>
+    <div className={classNames('flex min-h-0 flex-col p-4', className)}>
+      <Text className="label mb-2 text-blue">[ {title} ]</Text>
 
-      <div className="flex-1 overflow-scroll">{children}</div>
+      <div className="min-h-0 flex-1 overflow-auto">{children}</div>
     </div>
   );
 }

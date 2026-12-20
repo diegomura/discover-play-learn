@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-const Sun = ({ position, mass }) => {
+const Sun = ({ position, mass, color }) => {
   const meshRef = useRef();
 
   const [hovered, setHover] = useState(false);
@@ -23,8 +23,8 @@ const Sun = ({ position, mass }) => {
       onPointerOver={() => setHover(true)}
       onPointerOut={() => setHover(false)}
     >
-      <sphereGeometry args={[mass / 3]} />
-      <meshStandardMaterial color={hovered ? 'hotpink' : 'orange'} />
+      <sphereGeometry args={[mass / 3, 16, 12]} />
+      <meshBasicMaterial color={hovered ? '#ffffff' : color} wireframe />
     </mesh>
   );
 };

@@ -1,12 +1,9 @@
-import { useColorMode } from '@chakra-ui/react';
 import { useEffect } from 'react';
 
 const useTheme = theme => {
-  const { setColorMode } = useColorMode();
-
   useEffect(() => {
-    setColorMode(theme);
-  }, [theme, setColorMode]);
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
 };
 
 export default useTheme;

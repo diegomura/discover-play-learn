@@ -1,4 +1,3 @@
-import { Text } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 
 const Loss = ({ value }) => {
@@ -10,7 +9,12 @@ const Loss = ({ value }) => {
     return () => value.removeListener('update', handleLossChange);
   }, [setData, value]);
 
-  return <Text>Loss: {data}</Text>;
+  return (
+    <p className="font-mono text-sm">
+      <span className="label mr-2">Loss</span>
+      {Number(data).toFixed(5)}
+    </p>
+  );
 };
 
 export default Loss;

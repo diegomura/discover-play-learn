@@ -1,20 +1,13 @@
-import {
-  Heading,
-  Button,
-  Icon,
-  Stack,
-  Drawer,
-  DrawerBody,
-  DrawerHeader,
-  DrawerContent,
-  DrawerOverlay,
-  useDisclosure,
-} from '@chakra-ui/react';
-import { BiBook } from 'react-icons/bi';
+import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import classNames from 'classnames';
 
+import topics, { figLabel } from '%/topics';
 import useTheme from '%/hooks/use-theme';
 
+import Button from '../button';
+import Drawer from '../drawer';
+import Link from '../link';
 import Source from './source';
 
 const Topic = ({
@@ -24,64 +17,93 @@ const Topic = ({
   documentation,
   children,
 }) => {
-  const { isOpen, onOpen, onClose } = useDisclosure();
+  const { pathname } = useLocation();
+  const [drawer, setDrawer] = useState(null);
 
   useTheme(theme);
 
-  const drawerSize = documentation ? 'xl' : 'sm';
-
-  const drawerTitle = documentation ? 'Documentation' : 'Sources';
+  const index = topics.findIndex(topic => topic.path === pathname);
+  const close = () => setDrawer(null);
 
   return (
-    <>
-      <div
-        className={classNames(
-          'absolute top-0 flex h-[63px] w-full items-center border-b pl-28',
-          theme === 'dark'
-            ? 'border-b-white bg-black'
-            : 'border-b-neutral-300 bg-white'
-        )}
-      >
-        <Heading as="h2" size="lg" flex={1}>
+    <div className="flex h-dvh flex-col">
+      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-5">
+        <Link
+          to="/"
+          className="hidden font-mono text-sm uppercase tracking-wider text-blue hover:text-ink sm:block"
+        >
+          Discover, Play, Learn
+        </Link>
+        <span className="label hidden sm:block">/</span>
+        <span className="label text-blue">{figLabel(index)}</span>
+        <h1 className="truncate font-mono text-sm uppercase tracking-wider">
           {title}
-        </Heading>
+        </h1>
 
-        <Button variant="ghost" margin={2} onClick={onOpen}>
-          <Icon as={BiBook} w={8} h={8} />
+        <div className="flex-1" />
+
+        <Button onClick={() => setDrawer('index')}>Index</Button>
+        <Button onClick={() => setDrawer('notes')}>
+          {documentation ? 'Notes' : 'Sources'}
         </Button>
-      </div>
+      </header>
 
-      <div className="flex h-screen max-h-screen flex-col pt-16">
-        {children}
-      </div>
+      <div className="relative flex min-h-0 flex-1 flex-col">{children}</div>
 
       <Drawer
-        placement="right"
-        size={drawerSize}
-        onClose={onClose}
-        isOpen={isOpen}
+        side="left"
+        title="Index"
+        open={drawer === 'index'}
+        onClose={close}
       >
-        <DrawerOverlay />
-
-        <DrawerContent>
-          <DrawerHeader borderBottomWidth="1px">{drawerTitle}</DrawerHeader>
-
-          <DrawerBody>
-            <Stack direction="column">
-              {sources.map(source => (
-                <Source key={source.link} {...source} />
-              ))}
-
-              {documentation && (
-                <div className="markdown">
-                  <documentation.ReactComponent />
-                </div>
-              )}
-            </Stack>
-          </DrawerBody>
-        </DrawerContent>
+        <ol>
+          <li>
+            <Link
+              to="/"
+              className="block border-b border-line pb-3 font-mono text-sm uppercase hover:text-blue"
+            >
+              Contents
+            </Link>
+          </li>
+          {topics.map((topic, i) => (
+            <li key={topic.path}>
+              <Link
+                to={topic.path}
+                onClick={close}
+                className={classNames(
+                  'flex items-baseline gap-3 border-b border-line py-3 font-mono text-sm uppercase hover:text-blue',
+                  i === index && 'text-blue'
+                )}
+              >
+                <span className="label">{figLabel(i)}</span>
+                {topic.title}
+              </Link>
+            </li>
+          ))}
+        </ol>
       </Drawer>
-    </>
+
+      <Drawer
+        side="right"
+        wide={!!documentation}
+        title={documentation ? 'Notes' : 'Sources'}
+        open={drawer === 'notes'}
+        onClose={close}
+      >
+        {documentation && (
+          <div className="markdown mb-10">
+            <documentation.ReactComponent />
+          </div>
+        )}
+
+        {documentation && <h3 className="label mb-4 text-blue">Sources</h3>}
+        <ul>
+          {sources.map(source => (
+            <Source key={source.link} {...source} />
+          ))}
+        </ul>
+      </Drawer>
+    </div>
   );
 };
 

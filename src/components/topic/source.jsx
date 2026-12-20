@@ -1,28 +1,15 @@
-import { Icon } from '@chakra-ui/react';
-import { BiVideo, BiLink } from 'react-icons/bi';
-
 import Link from '../link';
-import Text from '../text';
 
-const IconTypes = {
-  video: BiVideo,
-};
-
-const Source = ({ title, author, link, type }) => {
-  const SourceIcon = IconTypes[type] || BiLink;
-
-  return (
-    <div className="mb-4 flex">
-      <Icon as={SourceIcon} w={6} h={6} mr={4} />
-
-      <Link to={link}>
-        <Text as="span" className="font-bold">
-          {title}
-        </Text>{' '}
-        by <Text as="span">{author}</Text>
-      </Link>
-    </div>
-  );
-};
+const Source = ({ title, author, link, type = 'link' }) => (
+  <li className="border-b border-line py-3 first:pt-0">
+    <Link to={link} className="group block">
+      <span className="label mb-1 block">[ {type} ]</span>
+      <span className="text-blue underline decoration-blue-mid underline-offset-2 group-hover:decoration-blue">
+        {title}
+      </span>{' '}
+      <span className="text-muted">by {author}</span>
+    </Link>
+  </li>
+);
 
 export default Source;

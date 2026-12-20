@@ -1,6 +1,21 @@
 import { useEffect, useState } from 'react';
-import { Flex, Text } from '@chakra-ui/react';
 import { capitalize } from 'lodash';
+
+import { COLORS } from './message';
+
+const Row = ({ label, value }) => (
+  <div className="flex justify-between gap-4 border-b border-dashed border-line py-1.5">
+    <dt className="text-muted">{label}</dt>
+    <dd className="font-mono text-sm">{value ?? '–'}</dd>
+  </div>
+);
+
+const Group = ({ title, children }) => (
+  <dl className="mb-4">
+    <h3 className="label mb-1">{title}</h3>
+    {children}
+  </dl>
+);
 
 const Agent = ({ agent, hidden }) => {
   const [state, setState] = useState({});
@@ -8,46 +23,44 @@ const Agent = ({ agent, hidden }) => {
   useEffect(() => agent.observe(setState), [agent]);
 
   return (
-    <Flex w={250} h={350} direction="column" alignItems="center">
-      <Text fontSize="lg" fontWeight={500} mb="20px">
-        {capitalize(agent.name)}
-      </Text>
+    <div className="flex flex-col md:w-64">
+      <h2 className="label mb-3" style={{ color: COLORS[agent.name] }}>
+        [ {capitalize(agent.name)} ]
+      </h2>
 
-      <Flex w="100%" flex="1" border="2px solid #8e8e8e" borderRadius={10}>
-        <Flex p="16px" direction="column" filter={hidden ? 'blur(5px)' : ''}>
-          <Text fontWeight={600}>Initial State:</Text>
-          <Text color="gray.500">Secret: {state.secret}</Text>
+      <div
+        className="flex-1 border bg-paper p-4 transition-[filter] duration-300"
+        style={{
+          borderColor: COLORS[agent.name],
+          filter: hidden ? 'blur(5px)' : '',
+        }}
+      >
+        <Group title="Initial state">
+          <Row label="Secret" value={state.secret} />
+        </Group>
 
-          {state.prime && (
-            <>
-              <Text mt="16px" fontWeight={600}>
-                Public Parameters:
-              </Text>
-              <Text color="gray.500">Prime: {state.prime}</Text>
-              <Text color="gray.500">Root Modulo: {state.rootModulo}</Text>
-            </>
-          )}
+        {state.prime && (
+          <Group title="Public parameters">
+            <Row label="Prime" value={state.prime} />
+            <Row label="Root modulo" value={state.rootModulo} />
+          </Group>
+        )}
 
-          {state.ownPartialSecret && (
-            <>
-              <Text mt="16px" fontWeight={600}>
-                Patial Secrets:
-              </Text>
-              <Text color="gray.500">Own: {state.ownPartialSecret}</Text>
-              <Text color="gray.500">
-                Other: {state.otherPartialSecret || '-'}
-              </Text>
-            </>
-          )}
+        {state.ownPartialSecret && (
+          <Group title="Partial secrets">
+            <Row label="Own" value={state.ownPartialSecret} />
+            <Row label="Other" value={state.otherPartialSecret} />
+          </Group>
+        )}
 
-          {state.sharedKey && (
-            <Text mt="16px" fontWeight={700} color="green.500">
-              Shared Key: {state.sharedKey}
-            </Text>
-          )}
-        </Flex>
-      </Flex>
-    </Flex>
+        {state.sharedKey && (
+          <div className="mt-2 flex justify-between bg-blue-soft px-2 py-2 text-blue">
+            <span className="label text-blue">Shared key</span>
+            <span className="font-mono">{state.sharedKey}</span>
+          </div>
+        )}
+      </div>
+    </div>
   );
 };
 

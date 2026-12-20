@@ -8,13 +8,12 @@ function TreeNode({ node, x, y, size, onHover }) {
         <rect
           x={x}
           y={y}
-          rx={size / 5}
-          ry={size / 5}
+          rx={size / 12}
+          ry={size / 12}
           width={size}
           height={size}
-          fill="white"
-          strokeWidth={size / 22}
-          stroke="black"
+          className="fill-paper stroke-blue"
+          strokeWidth={size / 30}
         />
       )}
 
@@ -23,9 +22,8 @@ function TreeNode({ node, x, y, size, onHover }) {
           cx={x + size / 2}
           cy={y + size / 2}
           r={size / 2}
-          fill="white"
-          strokeWidth={size / 22}
-          stroke="black"
+          className="fill-paper stroke-blue"
+          strokeWidth={size / 30}
         />
       )}
 
@@ -36,7 +34,7 @@ function TreeNode({ node, x, y, size, onHover }) {
             y={y + size / 2 - weightYOffset}
             fontSize={size / 4}
             textAnchor="middle"
-            className="cursor-default font-bold"
+            className="cursor-default fill-ink font-mono"
           >
             {node.weight.toFixed(4)}
           </text>
@@ -47,7 +45,7 @@ function TreeNode({ node, x, y, size, onHover }) {
               y1={y + size / 2 - 10}
               x2={x + size}
               y2={y + size / 2 - 10}
-              stroke="black"
+              className="stroke-blue-mid"
               strokeWidth={size / 44}
             />
           )}
@@ -60,7 +58,7 @@ function TreeNode({ node, x, y, size, onHover }) {
           y={y + size / 2 + labelYOffset}
           fontSize={size / 2}
           textAnchor="middle"
-          className="cursor-default"
+          className="cursor-default fill-blue font-sans"
         >
           {node.label}
         </text>

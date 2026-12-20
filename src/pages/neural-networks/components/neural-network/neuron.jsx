@@ -30,12 +30,10 @@ const Neuron = ({ id, box, neuron, gradient, inputs, isLast }) => {
           <rect
             x={x}
             y={y}
-            rx="15"
             width={width}
             height={height}
-            stroke="gray"
-            fill="white"
-            strokeWidth="3"
+            className="fill-paper stroke-blue"
+            strokeWidth="2"
           />
 
           <text
@@ -43,6 +41,8 @@ const Neuron = ({ id, box, neuron, gradient, inputs, isLast }) => {
             y={y + height / 2}
             textAnchor="middle"
             alignmentBaseline="middle"
+            className="fill-ink font-mono"
+            fontSize={18}
           >
             {bias.toFixed(3)}
           </text>

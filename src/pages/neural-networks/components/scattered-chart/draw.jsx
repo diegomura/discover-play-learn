@@ -3,8 +3,10 @@ const drawXAxis = ({ ctx, width, height, xAxis, yAxis, xScale, yScale }) => {
 
   ctx.save();
 
-  ctx.lineWidth = 2;
-  ctx.font = '12px Arial';
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#0E0E10';
+  ctx.fillStyle = '#6B6B72';
+  ctx.font = '11px "Geist Mono Variable"';
 
   ctx.beginPath();
   ctx.moveTo(0, xAxisY);
@@ -33,8 +35,10 @@ const drawYAxis = ({ ctx, height, xAxis, yAxis, xScale, yScale }) => {
 
   ctx.save();
 
-  ctx.lineWidth = 2;
-  ctx.font = '12px Arial';
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#0E0E10';
+  ctx.fillStyle = '#6B6B72';
+  ctx.font = '11px "Geist Mono Variable"';
 
   ctx.beginPath();
   ctx.moveTo(yAxisX, height);
@@ -98,7 +102,7 @@ const drawPoints = ({ ctx, xAxis, xScale, yAxis, yScale, points }) => {
     const cx = (x - xAxis[0]) * xScale;
     const cy = (y - yAxis[0]) * yScale;
 
-    ctx.fillStyle = point.expected === 1 ? 'red' : 'blue';
+    ctx.fillStyle = point.expected === 1 ? '#F2622E' : '#2348FF';
     ctx.beginPath();
     ctx.arc(cx, cy, 5, 0, 2 * Math.PI);
     ctx.closePath();

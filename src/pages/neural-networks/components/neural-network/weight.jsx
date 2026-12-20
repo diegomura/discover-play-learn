@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
-import { useBoolean } from '@chakra-ui/react';
 
 const Weight = ({ from, to, value, gradient }) => {
-  const [hovered, setHovered] = useBoolean();
+  const [hovered, setHovered] = useState(false);
   const [weight, setWeight] = useState(value.data);
 
   const x1 = from.x + from.width;
@@ -31,7 +30,7 @@ const Weight = ({ from, to, value, gradient }) => {
       <path
         d={path}
         stroke={color}
-        strokeWidth={hovered ? 5 : 3}
+        strokeWidth={hovered ? 4 : 2}
         fill="none"
         cursor="pointer"
       />
@@ -42,8 +41,8 @@ const Weight = ({ from, to, value, gradient }) => {
         stroke="rgba(0, 0, 0, 0)"
         fill="none"
         cursor="pointer"
-        onMouseEnter={setHovered.on}
-        onMouseLeave={setHovered.off}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
       />
 
       {hovered && (
@@ -53,7 +52,7 @@ const Weight = ({ from, to, value, gradient }) => {
             y={centerY - 15}
             width={70}
             height={30}
-            fill="white"
+            className="fill-paper stroke-blue"
           />
 
           <text
@@ -61,6 +60,8 @@ const Weight = ({ from, to, value, gradient }) => {
             y={centerY}
             textAnchor="middle"
             alignmentBaseline="middle"
+            className="fill-blue font-mono"
+            fontSize={18}
           >
             {value?.data.toFixed(3)}
           </text>

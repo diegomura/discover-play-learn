@@ -1,10 +1,10 @@
-import { Flex, Text } from '@chakra-ui/react';
 import Arrow from './arrow';
 
-const COLORS = {
-  channel: '#8e8e8e',
-  alice: '#e54343',
-  bob: '#4373e5',
+// eslint-disable-next-line react-refresh/only-export-components
+export const COLORS = {
+  channel: 'var(--muted)',
+  alice: 'var(--warm)',
+  bob: 'var(--blue)',
 };
 
 const Message = ({ from, message }) => {
@@ -13,23 +13,23 @@ const Message = ({ from, message }) => {
 
   let text;
   if (type === 'public_parameters') {
-    text = `Public Parameters - prime(${value.prime}), rootModulo(${value.rootModulo})`;
+    text = `public parameters · p=${value.prime}, g=${value.rootModulo}`;
   } else if (type === 'partial_secret') {
-    text = `Partial Secret - ${value}`;
+    text = `partial secret · ${value}`;
   }
 
   return (
-    <Flex direction="column" w="100%" align="center" mt="15px">
-      <Text color={color} fontWeight={600} fontSize="small">
+    <div className="flex w-full flex-col items-center gap-1.5">
+      <p className="font-mono text-xs" style={{ color }}>
         {text}
-      </Text>
+      </p>
 
       <Arrow
         left={from === 'channel' || from === 'bob'}
         right={from === 'channel' || from === 'alice'}
         color={color}
       />
-    </Flex>
+    </div>
   );
 };
 

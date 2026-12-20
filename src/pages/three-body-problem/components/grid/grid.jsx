@@ -3,10 +3,10 @@ import { Grid as ThreeGrid } from '@react-three/drei';
 const gridConfig = {
   cellSize: 10,
   cellThickness: 0.8,
-  cellColor: '#2d2d2d',
+  cellColor: '#16265a',
   sectionSize: 100,
   sectionThickness: 0.8,
-  sectionColor: '#2d2d2d',
+  sectionColor: '#22336b',
   fadeDistance: 5000,
   fadeStrength: 3,
   followCamera: false,

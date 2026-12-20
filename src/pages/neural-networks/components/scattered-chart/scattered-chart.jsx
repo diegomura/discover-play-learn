@@ -34,13 +34,12 @@ const ScatteredChart = ({
   return (
     <canvas
       ref={canvasRef}
+      className="border border-line bg-paper"
       width={WIDTH}
       height={HEIGHT}
       style={{
         width: w,
         height: h,
-        border: '3px solid gray',
-        borderRadius: '15px',
       }}
     />
   );

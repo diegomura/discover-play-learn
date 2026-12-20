@@ -1,4 +1,3 @@
-import { Flex } from '@chakra-ui/react';
 import classNames from 'classnames';
 
 import Text from '%/components/text';
@@ -9,8 +8,8 @@ const Char = ({ codes, hovered, CodeComponent, onClick, onHover, onBlur }) => {
       key={codes.join()}
       as="span"
       className={classNames(
-        'cursor-pointer',
-        hovered ? 'bg-neutral-200' : 'bg-transparent'
+        'cursor-pointer transition-colors',
+        hovered ? 'bg-blue-soft text-blue' : 'bg-transparent'
       )}
       onClick={onClick}
       onMouseEnter={onHover}
@@ -28,7 +27,7 @@ const Codes = ({
   encoding,
   hovered,
   CodeComponent,
-  style,
+  className,
   onClick,
   onHover,
   onBlur,
@@ -36,10 +35,10 @@ const Codes = ({
   let offset = 0;
 
   return (
-    <Flex w="50%" direction="column" p={5} style={style}>
-      <Text className="mb-2 font-bold">{title}</Text>
+    <div className={classNames('flex min-h-0 flex-col p-5', className)}>
+      <Text className="label mb-3 text-blue">[ {title} ]</Text>
 
-      <Text className="w-fill break-words text-lg">
+      <Text className="overflow-y-auto break-words font-mono text-sm leading-7">
         {encoding.map((codes, i) => {
           if (codes.length === 4) offset += 1;
 
@@ -59,7 +58,7 @@ const Codes = ({
           );
         })}
       </Text>
-    </Flex>
+    </div>
   );
 };
 
