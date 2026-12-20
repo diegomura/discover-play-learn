@@ -18,8 +18,8 @@ function TreeBranch({ node, x, y, width, arcs, highlightedPath, onHover }) {
             y1={y + NODE_SIZE}
             x2={x + leftWidth / 2}
             y2={y + Y_OFFSET}
-            strokeWidth={highlightLeft ? 12 : 3}
-            stroke={arcs?.[0].color ?? 'black'}
+            strokeWidth={highlightLeft ? 10 : 2.5}
+            style={{ stroke: arcs?.[0].color ?? 'var(--ink)' }}
           />
 
           {arcs?.[0].label && (
@@ -29,7 +29,7 @@ function TreeBranch({ node, x, y, width, arcs, highlightedPath, onHover }) {
               fontSize={NODE_SIZE / 4}
               alignmentBaseline="middle"
               textAnchor="middle"
-              className="cursor-default"
+              className="cursor-default font-mono"
               style={{ fill: arcs?.[0].color }}
             >
               {arcs[0].label}
@@ -55,8 +55,8 @@ function TreeBranch({ node, x, y, width, arcs, highlightedPath, onHover }) {
             y1={y + NODE_SIZE}
             x2={x + leftWidth + rightWidth / 2}
             y2={y + Y_OFFSET}
-            strokeWidth={highlightRight ? 12 : 3}
-            stroke={arcs?.[1].color ?? 'black'}
+            strokeWidth={highlightRight ? 10 : 2.5}
+            style={{ stroke: arcs?.[1].color ?? 'var(--ink)' }}
           />
 
           {arcs?.[1].label && (
@@ -66,7 +66,7 @@ function TreeBranch({ node, x, y, width, arcs, highlightedPath, onHover }) {
               fontSize={NODE_SIZE / 4}
               alignmentBaseline="middle"
               textAnchor="middle"
-              className="cursor-default"
+              className="cursor-default font-mono"
               style={{ fill: arcs?.[1].color }}
             >
               {arcs[1].label}

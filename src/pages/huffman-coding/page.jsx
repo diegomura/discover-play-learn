@@ -27,8 +27,8 @@ const STATUS_LABEL = {
 };
 
 const FINISHED_TREE_ARCS = [
-  { color: 'red', label: '0' },
-  { color: 'green', label: '1' },
+  { color: 'var(--warm)', label: '0' },
+  { color: 'var(--blue)', label: '1' },
 ];
 
 const HuffmanCodingPage = () => {
@@ -83,24 +83,18 @@ const HuffmanCodingPage = () => {
   const isFinished = simulation.step === STEPS.FINISHED;
 
   return (
-    <div className="flex flex-1 flex-col">
-      <Section
-        title="Source"
-        className="h-[20vh] border-b border-r-neutral-300"
-      >
+    <div className="flex min-h-0 flex-1 flex-col">
+      <Section title="Source" className="h-[20%] border-b border-line">
         <SmartText
           ref={sourceText}
           value={text}
           disabled={canEditText}
-          className="text-sm"
+          className="text-[15px] leading-relaxed"
           onChange={handleTextChange}
         />
       </Section>
 
-      <Section
-        title="Tree"
-        className="h-[calc(50vh-8rem)] border-b border-r-neutral-300"
-      >
+      <Section title="Tree" className="grid-paper flex-1 border-b border-line">
         <BinaryTree
           nodes={simulation.trees}
           arcs={arcs}
@@ -108,8 +102,8 @@ const HuffmanCodingPage = () => {
         />
       </Section>
 
-      <div className="flex h-[30vh] w-full border-b border-r-neutral-300">
-        <Section title="Table" className="flex-1 border-r border-r-neutral-300">
+      <div className="flex h-[30%] w-full">
+        <Section title="Table" className="flex-1 border-r border-line">
           <HuffmanTable rows={simulation.table} onRowHover={handleRowHover} />
         </Section>
 
@@ -121,22 +115,24 @@ const HuffmanCodingPage = () => {
         </Section>
       </div>
 
-      <div className="flex h-16 w-full items-center justify-end gap-2 p-4">
+      <div className="flex h-16 w-full shrink-0 items-center justify-end gap-3 border-t border-line px-5">
         {!!simulation.entropy && (
-          <Text className="font-medium text-green-700">
-            Entropy: {simulation.entropy}
+          <Text className="font-mono text-sm text-blue">
+            <span className="label mr-2">Entropy</span>
+            {simulation.entropy}
           </Text>
         )}
 
         {!!simulation.outputEntropy && (
-          <Text className="font-medium text-neutral-500">
-            Output Entropy: {simulation.outputEntropy}
+          <Text className="ml-4 font-mono text-sm">
+            <span className="label mr-2">Output entropy</span>
+            {simulation.outputEntropy}
           </Text>
         )}
 
         <div className="flex-1" />
 
-        <Text className="mr-4 font-medium italic">
+        <Text className="mr-2 italic text-muted">
           {STATUS_LABEL[simulation.step]}
         </Text>
 
@@ -147,7 +143,10 @@ const HuffmanCodingPage = () => {
           Back
         </Button>
 
-        <Button onClick={isFinished ? handleReset : instance.next}>
+        <Button
+          variant="solid"
+          onClick={isFinished ? handleReset : instance.next}
+        >
           {isFinished ? 'Reset' : 'Next'}
         </Button>
 

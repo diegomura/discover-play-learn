@@ -25,9 +25,9 @@ const Utf8Encoding = () => {
 
   return (
     <>
-      <div className="flex h-[calc(100vh-210px)] w-full items-center justify-center">
+      <div className="grid-paper flex min-h-0 w-full flex-1 items-center justify-center">
         <SmartText
-          className="mx-5 text-center text-[135px]"
+          className="mx-5 text-center font-sans font-light text-[clamp(64px,11vw,140px)] leading-none"
           value={text}
           maxLength={20}
           onHovered={setHovered}
@@ -35,19 +35,19 @@ const Utf8Encoding = () => {
         />
       </div>
 
-      <div className="flex h-[210px] border-t border-neutral-400">
+      <div className="grid h-[220px] shrink-0 border-t border-line md:grid-cols-2">
         <Codes
           title="HEX"
           CodeComponent={HexCode}
           encoding={encoding}
           hovered={hovered}
-          style={{ borderRight: '1px solid lightGray' }}
+          className="border-b border-line md:border-b-0 md:border-r"
           onHover={onCodeHover}
           onBlur={onCodeBlur}
         />
 
         <Codes
-          title="Binary"
+          title="Bin"
           CodeComponent={BinCode}
           encoding={encoding}
           hovered={hovered}

@@ -3,9 +3,9 @@
 import { useEffect, useRef } from 'react';
 
 const Axes = ({
-  xColor = '#FF0000',
-  yColor = '#00FF00',
-  zColor = '#0000FF',
+  xColor = '#ffb25b',
+  yColor = '#8fa6ff',
+  zColor = '#ffffff',
 }) => {
   const ref = useRef(null);
 

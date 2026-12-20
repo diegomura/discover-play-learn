@@ -1,17 +1,11 @@
-import { Link as ReactRouterLink } from 'react-router-dom';
-import { Link as ChakraLink } from '@chakra-ui/react';
+import { Link as RouterLink } from 'react-router-dom';
 
 const Link = ({ to, ...props }) => {
-  const isExternal = to.includes('http');
+  if (to.startsWith('http')) {
+    return <a href={to} target="_blank" rel="noreferrer" {...props} />;
+  }
 
-  return (
-    <ChakraLink
-      as={ReactRouterLink}
-      to={to}
-      {...props}
-      isExternal={isExternal}
-    />
-  );
+  return <RouterLink to={to} {...props} />;
 };
 
 export default Link;

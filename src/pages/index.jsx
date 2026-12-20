@@ -1,6 +1,5 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
-import Layout from '../components/layout';
 import NotFound from './not-found';
 import pages from './pages';
 
@@ -8,7 +7,7 @@ const Router = ({ children }) => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Layout />} errorElement={<NotFound />}>
+        <Route path="/" errorElement={<NotFound />}>
           {children}
         </Route>
       </Routes>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Flex, Text, VStack } from '@chakra-ui/react';
+
 import Message from './message';
 
 const Channel = ({ channel }) => {
@@ -16,25 +16,23 @@ const Channel = ({ channel }) => {
   }, [channel]);
 
   return (
-    <Flex w={400} h={350} direction="column" alignItems="center">
-      <Text fontSize="lg" fontWeight={500} mb="10px">
-        Public Channel
-      </Text>
+    <div className="flex flex-col md:w-[26rem]">
+      <h2 className="label mb-3 text-center">[ Public channel ]</h2>
 
-      <VStack w="100%" flex="1">
+      <div className="flex flex-1 flex-col gap-5 border-x border-dashed border-line px-4 pt-4">
         {messages.length === 0 && (
-          <Text fontSize="small" color="gray.500" mt="32px" align="center">
-            No messages.
+          <p className="mt-8 text-center text-muted">
+            Nothing sent yet.
             <br />
-            Click on Next to start the simulation.
-          </Text>
+            Press Next step to start the exchange.
+          </p>
         )}
 
         {messages.map((message, index) => (
           <Message key={index} from={message.from} message={message.message} />
         ))}
-      </VStack>
-    </Flex>
+      </div>
+    </div>
   );
 };
 

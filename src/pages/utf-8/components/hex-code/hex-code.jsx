@@ -6,7 +6,7 @@ const toHex = code => {
 
 const HexCode = ({ value }) => {
   return (
-    <Text as="span" className="mx-1 font-medium">
+    <Text as="span" className="mx-1">
       0x{toHex(value)}
     </Text>
   );

@@ -21,8 +21,8 @@ const BinCode = ({ value, index, of }) => {
   const right = bin.slice(dimChars + 1);
 
   return (
-    <Text as="span" className="mx-1 font-medium">
-      <Text as="span" className="opacity-40">
+    <Text as="span" className="mx-1">
+      <Text as="span" className="text-muted opacity-60">
         {left}
       </Text>
       <Text as="span">{right}</Text>

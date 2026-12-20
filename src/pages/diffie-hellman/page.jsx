@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Box, Button, Flex, HStack } from '@chakra-ui/react';
 
 import create from '#/diffie-hellman';
+import Button from '%/components/button';
 
 import Agent from './components/agent';
 import Channel from './components/channel';
@@ -15,40 +15,25 @@ const DiffieHellman = () => {
 
   return (
     <>
-      <Flex
-        w="100%"
-        h="calc(100vh - 133px)"
-        alignItems="center"
-        justifyContent="center"
-      >
-        <HStack spacing="20px">
+      <div className="grid-paper flex min-h-0 flex-1 overflow-auto p-5 md:p-8">
+        <div className="m-auto flex w-full flex-col gap-6 md:w-auto md:flex-row">
           <Agent agent={network.alice} hidden={hidden} />
 
           <Channel channel={network.channel} />
 
           <Agent agent={network.bob} hidden={hidden} />
-        </HStack>
-      </Flex>
+        </div>
+      </div>
 
-      <Box
-        h={70}
-        display="flex"
-        borderTopWidth={1}
-        borderTopStyle="solid"
-        borderColor="lightGray"
-        alignItems="center"
-        justifyContent="flex-end"
-        paddingRight={5}
-        paddingLeft={5}
-      >
-        <Button marginLeft={5} onClick={toggleHidden}>
-          {hidden ? 'Show' : 'Hide'}
+      <div className="flex h-16 shrink-0 items-center justify-end gap-3 border-t border-line px-5">
+        <Button onClick={toggleHidden}>
+          {hidden ? 'Show secrets' : 'Hide secrets'}
         </Button>
 
-        <Button marginLeft={5} onClick={simulator.next}>
-          Next
+        <Button variant="solid" onClick={simulator.next}>
+          Next step
         </Button>
-      </Box>
+      </div>
     </>
   );
 };
