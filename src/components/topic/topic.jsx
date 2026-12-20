@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import classNames from 'classnames';
 
-import topics, { figLabel } from '%/topics';
+import topics from '%/topics';
 import useTheme from '%/hooks/use-theme';
 
 import Button from '../button';
@@ -35,7 +35,6 @@ const Topic = ({
           Discover, Play, Learn
         </Link>
         <span className="label hidden sm:block">/</span>
-        <span className="label text-blue">{figLabel(index)}</span>
         <h1 className="truncate font-mono text-sm uppercase tracking-wider">
           {title}
         </h1>
@@ -71,11 +70,10 @@ const Topic = ({
                 to={topic.path}
                 onClick={close}
                 className={classNames(
-                  'flex items-baseline gap-3 border-b border-line py-3 font-mono text-sm uppercase hover:text-blue',
+                  'block border-b border-line py-3 font-mono text-sm uppercase hover:text-blue',
                   i === index && 'text-blue'
                 )}
               >
-                <span className="label">{figLabel(i)}</span>
                 {topic.title}
               </Link>
             </li>

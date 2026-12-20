@@ -44,6 +44,4 @@ const topics = [
   },
 ];
 
-export const figLabel = index => `FIG_${String(index + 1).padStart(3, '0')}`;
-
 export default topics;

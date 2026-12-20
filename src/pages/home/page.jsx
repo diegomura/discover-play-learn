@@ -3,7 +3,7 @@
 import classNames from 'classnames';
 
 import Link from '%/components/link';
-import topics, { figLabel } from '%/topics';
+import topics from '%/topics';
 import useTheme from '%/hooks/use-theme';
 
 const Entry = ({ topic, index }) => {
@@ -18,10 +18,7 @@ const Entry = ({ topic, index }) => {
       )}
     >
       <Link to={topic.path} className="group block h-full">
-        <div className="grid-paper relative flex aspect-[4/3] items-center justify-center border border-line px-10 py-6 transition-[border-color,transform] duration-200 group-hover:-translate-y-0.5 group-hover:border-blue-mid">
-          <span className="label absolute left-2 top-3 rotate-180 [writing-mode:vertical-rl]">
-            {figLabel(index)}
-          </span>
+        <div className="grid-paper flex aspect-[4/3] items-center justify-center border border-line px-10 py-6 transition-[border-color,transform] duration-200 group-hover:-translate-y-0.5 group-hover:border-blue-mid">
           <Figure />
         </div>
 
