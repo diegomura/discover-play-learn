@@ -1,3 +1,13 @@
+## What's on the page
+
+- Pick a text, or type your own. Next and Play walk through building the code one step at a time.
+- Count: every character becomes a box with how often it appears.
+- Sort and join: the two rarest boxes are joined under a new node holding their sum, and the new node slides back into sorted order. This repeats until one tree is left.
+- Read codes: going left adds a 0, going right adds a 1. The table shows each character's code and how many bits it costs in total.
+- Encode: every character is swapped for its code. The bars compare that with plain text, where every character takes 8 bits.
+- Decode: follows the bits from the top of the tree back to the original text, to show nothing was lost.
+- Hover a table row, a box or a code and the same character lights up everywhere.
+
 ## Optimal Lossless Compression
 
 Requirements:
