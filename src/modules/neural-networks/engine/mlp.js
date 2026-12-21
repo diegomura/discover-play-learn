@@ -41,23 +41,40 @@ class MLP {
   }
 
   #evaluateLoss({ predictions, expected }) {
-    return predictions.reduce(
-      (acc, prediction, i) => acc.add(prediction.sub(expected[i]).pow(2)),
-      Value.Zero()
-    );
+    return predictions
+      .reduce(
+        (acc, prediction, i) => acc.add(prediction.sub(expected[i]).pow(2)),
+        Value.Zero()
+      )
+      .mul(1 / predictions.length);
   }
 
   #zeroGrad() {
     for (const parameter of this.parameters) parameter.grad = 0;
   }
 
-  #update() {
-    for (const parameter of this.parameters)
-      parameter.set(parameter.data + -0.01 * parameter.grad);
-  }
-
-  train({ data, expected }) {
+  train({ data, expected, rate = 0.02 }) {
     data = data.map(this.#castInputs);
+
+    const parameters = this.parameters;
+    const m = parameters.map(() => 0);
+    const v = parameters.map(() => 0);
+    let t = 0;
+
+    // Adam: each parameter gets its own step size from running averages of its gradient
+    const update = () => {
+      t++;
+      parameters.forEach((parameter, i) => {
+        const g = parameter.grad;
+        m[i] = 0.9 * m[i] + 0.1 * g;
+        v[i] = 0.999 * v[i] + 0.001 * g * g;
+        const mHat = m[i] / (1 - 0.9 ** t);
+        const vHat = v[i] / (1 - 0.999 ** t);
+        parameter.set(
+          parameter.data - (rate * mHat) / (Math.sqrt(vHat) + 1e-8)
+        );
+      });
+    };
 
     const next = () => {
       const predictions = this.#forwardPass({ data });
@@ -70,7 +87,7 @@ class MLP {
 
       loss.backward();
 
-      this.#update();
+      update();
     };
 
     return { next };

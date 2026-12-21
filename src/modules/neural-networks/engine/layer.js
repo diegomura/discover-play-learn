@@ -2,7 +2,10 @@ import Neuron from './neuron.js';
 
 class Layer {
   constructor({ nin, nout }) {
-    this.neurons = Array.from({ length: nout }, () => new Neuron({ nin }));
+    this.neurons = Array.from(
+      { length: nout },
+      () => new Neuron({ nin, nout })
+    );
   }
 
   get parameters() {

@@ -1,138 +1,189 @@
+import { useEffect, useRef, useState } from 'react';
+
 import MLP from '#/neural-networks/engine/mlp';
-import { createGradient } from '#/neural-networks/render/colors';
 import Button from '%/components/button';
 
-import Loss from './components/loss';
-import NeuralNetwork from './components/neural-network';
-import ScatteredChart from './components/scattered-chart';
+import DecisionMap from './map';
+import Network from './network';
+import { datasets, error, forward, scaled } from './model';
 
-const mlp = new MLP({ nin: 2, nouts: [3, 4, 1] });
+const MAX_ROUNDS = 3000;
+const ROUNDS_PER_FRAME = 3;
 
-const trainingData = [
-  // top-left
-  { value: [-1, 1], expected: -1 },
-  { value: [-1, 9], expected: -1 },
-  { value: [-2, 5], expected: -1 },
-  { value: [-3, 7], expected: -1 },
-  { value: [-4, 6], expected: -1 },
-  { value: [-6, 8], expected: -1 },
-  { value: [-7, 9], expected: -1 },
-  { value: [-8, 6], expected: -1 },
-  { value: [-9, 4], expected: -1 },
-  { value: [-10, 3], expected: -1 },
-  { value: [-6, 10], expected: -1 },
-  { value: [-7, 12], expected: -1 },
-  // top-right
-  { value: [1, 1], expected: 1 },
-  { value: [1, 9], expected: 1 },
-  { value: [2, 5], expected: 1 },
-  { value: [3, 7], expected: 1 },
-  { value: [4, 6], expected: 1 },
-  { value: [6, 8], expected: 1 },
-  { value: [7, 9], expected: 1 },
-  { value: [8, 6], expected: 1 },
-  { value: [9, 4], expected: 1 },
-  { value: [10, 3], expected: 1 },
-  { value: [6, 10], expected: 1 },
-  { value: [7, 12], expected: 1 },
-  // bottom-left
-  { value: [-1, -1], expected: 1 },
-  { value: [-1, -9], expected: 1 },
-  { value: [-2, -5], expected: 1 },
-  { value: [-3, -7], expected: 1 },
-  { value: [-4, -6], expected: 1 },
-  { value: [-6, -8], expected: 1 },
-  { value: [-7, -9], expected: 1 },
-  { value: [-8, -6], expected: 1 },
-  { value: [-9, -4], expected: 1 },
-  { value: [-10, -3], expected: 1 },
-  { value: [-6, -10], expected: 1 },
-  { value: [-7, -12], expected: 1 },
-  // bottom-right
-  { value: [1, -1], expected: -1 },
-  { value: [1, -9], expected: -1 },
-  { value: [2, -5], expected: -1 },
-  { value: [3, -7], expected: -1 },
-  { value: [4, -6], expected: -1 },
-  { value: [6, -8], expected: -1 },
-  { value: [7, -9], expected: -1 },
-  { value: [8, -6], expected: -1 },
-  { value: [9, -4], expected: -1 },
-  { value: [10, -3], expected: -1 },
-  { value: [6, -10], expected: -1 },
-  { value: [7, -12], expected: -1 },
-];
+const SIZES = [1, 2, 4, 6, 8];
+const DEPTHS = [1, 2, 3];
 
-const data = trainingData.map(({ value }) => value);
-const expected = trainingData.map(({ expected }) => expected);
+const createMlp = (size, depth) =>
+  new MLP({ nin: 2, nouts: [...Array(depth).fill(size), 1] });
 
-const gradient = createGradient({
-  steps: ['#F2622E', '#F2622E', '#F4F4F6', '#2348FF', '#2348FF'],
-  range: [-3, 3],
-});
+const Picker = ({ label, options, value, onChange }) => (
+  <div className="flex flex-wrap items-center gap-2">
+    <span className="label mr-1">{label}</span>
+    {options.map(([key, text]) => (
+      <button
+        key={key}
+        type="button"
+        onClick={() => onChange(key)}
+        aria-pressed={key === value}
+        className={
+          key === value
+            ? 'h-8 border border-blue bg-blue px-3 font-mono text-xs uppercase text-paper'
+            : 'h-8 border border-line bg-paper px-3 font-mono text-xs uppercase hover:border-blue hover:text-blue'
+        }
+      >
+        {text}
+      </button>
+    ))}
+  </div>
+);
 
-const resolution = 0.4;
-const xAxis = [-10, 10];
-const yAxis = [-10, 10];
-const testData = [];
-
-for (let x = xAxis[0] - 1; x <= xAxis[1] + 1; x += resolution) {
-  for (let y = yAxis[0] - 1; y <= yAxis[1] + 1; y += resolution) {
-    testData.push({ x, y });
-  }
-}
+const Sparkline = ({ values }) => {
+  const max = Math.max(...values, 1e-9);
+  const points = values
+    .map(
+      (v, i) =>
+        `${(i / Math.max(values.length - 1, 1)) * 100},${24 - (v / max) * 22}`
+    )
+    .join(' ');
+  return (
+    <svg
+      viewBox="0 0 100 26"
+      preserveAspectRatio="none"
+      className="hidden h-7 w-28 sm:block"
+    >
+      <polyline points={points} fill="none" className="stroke-blue" />
+    </svg>
+  );
+};
 
 const NeuralNetworks = () => {
-  const handleTrain = () => {
-    let currentPass = 0;
+  const [dataset, setDataset] = useState('quadrants');
+  const [hidden, setHidden] = useState(4);
+  const [depth, setDepth] = useState(2);
+  const data = datasets[dataset].data;
 
-    const { next } = mlp.train({ data, expected });
+  const mlpRef = useRef();
+  if (!mlpRef.current) mlpRef.current = createMlp(hidden, depth);
+  const mlp = mlpRef.current;
+
+  const [version, setVersion] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [round, setRound] = useState(0);
+  const roundRef = useRef(0);
+  const [history, setHistory] = useState(() => [error(mlp, data)]);
+  const [point, setPoint] = useState([6, 8]);
+
+  useEffect(() => {
+    if (!running) return;
+
+    const { next } = mlp.train({
+      data: data.map(({ value }) => scaled(value)),
+      expected: data.map(({ expected }) => expected),
+    });
+    let frame;
 
     const loop = () => {
-      currentPass++;
-
-      next();
-
-      const step = Math.max(1, Math.abs(currentPass / 3));
-
-      if (currentPass % step === 0) {
-        testData.forEach(point => {
-          const pred = mlp.call([point.x, point.y]);
-          const color = gradient.get(pred.data);
-
-          point.color = color;
-        });
-      }
-
-      if (currentPass <= 400) {
-        requestAnimationFrame(loop);
-      }
+      for (let i = 0; i < ROUNDS_PER_FRAME; i++) next();
+      roundRef.current += ROUNDS_PER_FRAME;
+      setRound(roundRef.current);
+      if (roundRef.current >= MAX_ROUNDS) setRunning(false);
+      setHistory(h => [...h, error(mlp, data)]);
+      setVersion(v => v + 1);
+      frame = requestAnimationFrame(loop);
     };
 
-    requestAnimationFrame(loop);
+    frame = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(frame);
+  }, [running, mlp, data]);
+
+  const reset = ({ size = hidden, layers = depth, set = dataset } = {}) => {
+    mlpRef.current = createMlp(size, layers);
+    setHidden(size);
+    setDepth(layers);
+    setDataset(set);
+    setRunning(false);
+    roundRef.current = 0;
+    setRound(0);
+    setHistory([error(mlpRef.current, datasets[set].data)]);
+    setVersion(v => v + 1);
   };
+
+  const activations = forward(mlp, point);
+  const done = round >= MAX_ROUNDS;
 
   return (
     <>
-      <div className="grid-paper flex min-h-0 flex-1 items-center justify-center gap-10 p-8">
-        <NeuralNetwork w="min(60vw, 900px)" mlp={mlp} gradient={gradient} />
-
-        <ScatteredChart
-          w="min(25vw, 60vh)"
-          h="min(25vw, 60vh)"
-          xAxis={xAxis}
-          yAxis={yAxis}
-          resolution={resolution}
-          points={testData}
-          trainingData={trainingData}
-        />
+      <div className="shrink-0 border-b border-line bg-paper px-5 py-4">
+        <div className="flex flex-wrap gap-x-10 gap-y-3">
+          <Picker
+            label="Hidden layers"
+            options={DEPTHS.map(n => [n, n])}
+            value={depth}
+            onChange={layers => reset({ layers })}
+          />
+          <Picker
+            label="Neurons per layer"
+            options={SIZES.map(n => [n, n])}
+            value={hidden}
+            onChange={size => reset({ size })}
+          />
+          <Picker
+            label="Dataset"
+            options={Object.entries(datasets).map(([key, { label }]) => [
+              key,
+              label,
+            ])}
+            value={dataset}
+            onChange={set => reset({ set })}
+          />
+        </div>
+        <p className="mt-3 max-w-4xl text-sm leading-relaxed text-muted">
+          Dots are the training examples and the shading is the network&apos;s
+          guess for every other point. Lines are weights: blue adds, orange
+          subtracts, thicker is stronger. Hover or tap the map to see each
+          neuron&apos;s output for that point.
+        </p>
       </div>
 
-      <div className="flex h-16 shrink-0 items-center justify-end gap-5 border-t border-line px-5">
-        <Loss value={mlp.loss} />
+      <div className="grid-paper flex min-h-0 flex-1 overflow-auto p-5 md:p-8">
+        <div className="m-auto flex w-full max-w-6xl flex-col items-center gap-8 lg:flex-row lg:gap-12">
+          <div className="w-full lg:flex-[1.5]">
+            <Network mlp={mlp} activations={activations} />
+          </div>
 
-        <Button variant="solid" onClick={handleTrain}>
-          Train
+          <div className="w-full max-w-md lg:flex-1">
+            <p className="label mb-2 text-right">
+              x {point[0].toFixed(1)}, y {point[1].toFixed(1)}
+            </p>
+            <DecisionMap
+              mlp={mlp}
+              version={version}
+              data={data}
+              point={point}
+              onPoint={setPoint}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="flex h-16 shrink-0 items-center gap-4 border-t border-line px-5">
+        <p className="font-mono text-sm">
+          <span className="label mr-2">Round</span>
+          {round}
+          <span className="label ml-4 mr-2">Error</span>
+          {history[history.length - 1].toFixed(2)}
+        </p>
+        <Sparkline values={history} />
+
+        <div className="flex-1" />
+
+        <Button onClick={() => reset()}>Reset</Button>
+        <Button
+          variant="solid"
+          onClick={() => setRunning(r => !r)}
+          disabled={done}
+        >
+          {running ? 'Pause' : round > 0 ? 'Resume' : 'Train'}
         </Button>
       </div>
     </>

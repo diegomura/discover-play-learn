@@ -72,7 +72,7 @@ class Value extends EventEmitter {
     });
 
     out._backward = () => {
-      this.grad += (other * this.data) ** (other - 1);
+      this.grad += other * this.data ** (other - 1) * out.grad;
     };
 
     return out;
@@ -83,8 +83,7 @@ class Value extends EventEmitter {
   }
 
   tanh() {
-    const n = this.data;
-    const t = (Math.exp(2 * n) - 1) / (Math.exp(2 * n) + 1);
+    const t = Math.tanh(this.data);
     const out = new Value({ data: t, children: [this], op: 'tanh' });
 
     out._backward = () => {
@@ -106,7 +105,7 @@ class Value extends EventEmitter {
     const visited = {};
 
     const buildTopo = v => {
-      if (!visited[v]) {
+      if (!visited[v.id]) {
         visited[v.id] = true;
         v.prev.forEach(child => buildTopo(child));
         topo.push(v);

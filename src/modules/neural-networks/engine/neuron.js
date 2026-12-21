@@ -3,12 +3,14 @@ import Value from './value.js';
 let id = 0;
 
 class Neuron {
-  constructor({ nin }) {
+  constructor({ nin, nout = 1 }) {
+    // Xavier initialisation keeps tanh out of its flat ends as layers stack up
+    const limit = Math.sqrt(6 / (nin + nout));
     this.id = id++;
-    this.bias = new Value({ data: Math.random() * 2 - 1 });
+    this.bias = new Value({ data: 0 });
     this.weights = Array.from(
       { length: nin },
-      () => new Value({ data: Math.random() * 2 - 1 })
+      () => new Value({ data: (Math.random() * 2 - 1) * limit })
     );
   }
 
